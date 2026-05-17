@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PubliCover — KDP Paperback & Hardcover Composer</title>
+<meta name="description" content="Genera wraparound cover KDP print-ready (paperback e hardcover) da una sola immagine front. No AI, no upload, tutto in browser.">
+<meta property="og:title" content="PubliCover — KDP Cover Composer">
+<meta property="og:description" content="Genera wraparound cover KDP print-ready da una sola immagine front. Paperback + Hardcover. Tutto in browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cover.publistudio.io">
+<meta property="og:site_name" content="PubliCover">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0f1419">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%238ab4f8'/%3E%3Ctext x='16' y='22' font-family='system-ui' font-size='18' font-weight='700' text-anchor='middle' fill='%230f1419'%3EP%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;700&family=Open+Sans:wght@400;600;700&family=Merriweather:wght@400;700;900&family=Playfair+Display:wght@400;700;900&family=Roboto:wght@400;700&family=Montserrat:wght@400;700;900&family=Lato:wght@400;700;900&family=Source+Serif+Pro:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: 'Open Sans', system-ui, sans-serif; background: #0f1419; color: #e5e9f0; overflow: hidden; }
+  .app { display: grid; grid-template-columns: 420px 1fr; height: 100%; min-height: 100vh; }
+
+  /* CONTROLS PANEL */
+  aside.controls { background: #1a1f2e; border-right: 1px solid #2a3142; padding: 20px; overflow-y: auto; }
+  aside h1 { font-size: 18px; font-weight: 700; margin-bottom: 4px; color: #fff; }
+  aside h1 .v { color: #6b7484; font-weight: 400; font-size: 13px; margin-left: 6px; }
+  aside .subtitle { font-size: 12px; color: #8b95a8; margin-bottom: 20px; line-height: 1.4; }
+  .section { background: #232938; border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+  .section h2 { font-size: 13px; font-weight: 700; color: #8ab4f8; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+  .section h2 .num { background: #8ab4f8; color: #0f1419; width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; }
+  label { display: block; font-size: 12px; color: #b8c1d1; margin-bottom: 4px; margin-top: 8px; }
+  label:first-child { margin-top: 0; }
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%; padding: 8px 10px; background: #0f1419; border: 1px solid #2a3142; border-radius: 4px;
+    color: #e5e9f0; font-family: inherit; font-size: 13px;
+  }
+  input[type="text"]:focus, input[type="number"]:focus, select:focus, textarea:focus {
+    outline: none; border-color: #8ab4f8;
+  }
+  textarea { resize: vertical; min-height: 70px; font-family: inherit; }
+  input[type="color"] { width: 100%; height: 32px; border: 1px solid #2a3142; border-radius: 4px; background: #0f1419; cursor: pointer; }
+  input[type="range"] { width: 100%; accent-color: #8ab4f8; margin-top: 4px; cursor: pointer; }
+  .range-val { float: right; color: #8ab4f8; font-weight: 600; font-family: 'Courier New', monospace; font-size: 11px; }
+  .row { display: grid; gap: 8px; }
+  .row.cols-2 { grid-template-columns: 1fr 1fr; }
+  .row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .dropzone {
+    border: 2px dashed #2a3142; border-radius: 6px; padding: 18px; text-align: center;
+    cursor: pointer; transition: all 0.2s; font-size: 13px; color: #8b95a8;
+  }
+  .dropzone:hover, .dropzone.dragover { border-color: #8ab4f8; background: #1f2536; color: #e5e9f0; }
+  .dropzone.loaded { border-color: #4caf50; background: #1a2e1f; color: #4caf50; }
+  .dropzone .icon { font-size: 24px; display: block; margin-bottom: 6px; }
+  .dropzone .filename { font-size: 11px; margin-top: 4px; color: #8b95a8; word-break: break-all; }
+  .palette { display: flex; gap: 4px; margin-top: 8px; }
+  .palette .swatch { width: 36px; height: 28px; border-radius: 4px; border: 2px solid transparent; cursor: pointer; transition: border 0.15s; }
+  .palette .swatch.active { border-color: #8ab4f8; }
+  .checkbox { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; padding: 8px 0; }
+  .checkbox input { width: 16px; height: 16px; cursor: pointer; }
+  .btn {
+    width: 100%; padding: 12px; border: none; border-radius: 6px;
+    background: #8ab4f8; color: #0f1419; font-weight: 700; font-size: 14px;
+    cursor: pointer; transition: background 0.15s; font-family: inherit;
+  }
+  .btn:hover { background: #aac5fa; }
+  .btn:disabled { background: #3a4255; color: #6b7484; cursor: not-allowed; }
+  .btn.secondary { background: #2a3142; color: #e5e9f0; }
+  .btn.secondary:hover { background: #3a4255; }
+  .alert { padding: 10px 12px; border-radius: 4px; font-size: 12px; margin-top: 8px; line-height: 1.4; }
+  .alert.warn { background: #3a2e1a; color: #ffb84d; border-left: 3px solid #ffb84d; }
+  .alert.ok { background: #1a2e1f; color: #4caf50; border-left: 3px solid #4caf50; }
+  .alert.error { background: #3a1a1f; color: #ff6b6b; border-left: 3px solid #ff6b6b; }
+
+  /* PREVIEW PANEL */
+  main.preview { display: flex; flex-direction: column; padding: 24px; overflow: hidden; }
+  .preview-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .preview-header h2 { font-size: 16px; color: #fff; }
+  .stats { display: flex; gap: 16px; font-size: 12px; color: #8b95a8; }
+  .stats .stat { display: flex; flex-direction: column; gap: 2px; }
+  .stats .stat .label { color: #6b7484; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .stats .stat .val { color: #e5e9f0; font-weight: 600; font-size: 13px; }
+  .canvas-wrap {
+    flex: 1; background: #0a0d13; border-radius: 8px; padding: 20px;
+    display: flex; align-items: center; justify-content: center; overflow: auto;
+    border: 1px solid #1a1f2e; position: relative;
+  }
+  #preview-canvas { max-width: 100%; max-height: 100%; box-shadow: 0 8px 32px rgba(0,0,0,0.6); background: white; }
+  .canvas-placeholder { color: #4a5365; text-align: center; font-size: 14px; }
+  .canvas-placeholder .icon { font-size: 48px; margin-bottom: 12px; }
+  .export-bar { margin-top: 16px; display: flex; gap: 12px; align-items: center; }
+  .export-bar .filename { flex: 1; padding: 10px 12px; background: #1a1f2e; border-radius: 6px; font-size: 12px; color: #8b95a8; font-family: 'Courier New', monospace; border: 1px solid #2a3142; }
+  .export-bar .btn { width: auto; padding: 12px 24px; }
+  .guides-toggle { position: absolute; top: 30px; right: 30px; background: rgba(15,20,25,0.85); border: 1px solid #2a3142; border-radius: 4px; padding: 6px 10px; font-size: 11px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .guides-toggle input { cursor: pointer; }
+  input[type="file"] { display: none; }
+  .help { font-size: 11px; color: #6b7484; margin-top: 4px; line-height: 1.3; }
+  .hr { height: 1px; background: #2a3142; margin: 12px 0; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="controls">
+    <h1>PubliCover<span class="v">v1.1</span></h1>
+    <div class="subtitle">Wraparound cover KDP print-ready (paperback + hardcover) da una sola immagine front. No AI, no upload, tutto in browser.</div>
+
+    <!-- 1. TEMPLATE KDP -->
+    <div class="section">
+      <h2><span class="num">1</span> Template KDP</h2>
+      <div class="dropzone" id="dz-template">
+        <span class="icon">📄</span>
+        Trascina qui il template KDP<br>
+        <small>PDF, JPG o PNG (300 DPI)</small>
+        <div class="filename" id="fn-template"></div>
+      </div>
+      <input type="file" id="file-template" accept="application/pdf,image/jpeg,image/png">
+      <label style="margin-top: 10px;">Tipo libro</label>
+      <select id="book-type">
+        <option value="paperback" selected>Paperback (brossura)</option>
+        <option value="hardcover">Hardcover (cartonato)</option>
+      </select>
+      <div class="row cols-2" style="margin-top: 8px;">
+        <div>
+          <label>Trim larghezza (inch)</label>
+          <input type="number" id="trim-w" step="0.125" value="6">
+        </div>
+        <div>
+          <label>Trim altezza (inch)</label>
+          <input type="number" id="trim-h" step="0.125" value="9">
+        </div>
+      </div>
+      <div class="row cols-2">
+        <div>
+          <label>Numero pagine</label>
+          <input type="number" id="pages" step="1" value="168" min="24" max="828">
+        </div>
+        <div>
+          <label>Tipo carta</label>
+          <select id="paper">
+            <option value="0.002252">White paper</option>
+            <option value="0.0025" selected>Cream paper</option>
+            <option value="0.002347">Color paper</option>
+          </select>
+        </div>
+      </div>
+      <div id="spine-info" class="help">Spine calcolato: <strong id="spine-val">0.42"</strong></div>
+    </div>
+
+    <!-- 2. FRONT COVER -->
+    <div class="section">
+      <h2><span class="num">2</span> Front Cover</h2>
+      <div class="dropzone" id="dz-front">
+        <span class="icon">🖼️</span>
+        Trascina qui la cover front<br>
+        <small>JPG / PNG — almeno 1800×2700 px per 6×9"</small>
+        <div class="filename" id="fn-front"></div>
+      </div>
+      <input type="file" id="file-front" accept="image/*">
+      <div id="front-warning"></div>
+      <label style="margin-top: 12px;">L'immagine include il bleed?</label>
+      <select id="front-bleed-mode">
+        <option value="trim-only" selected>No — è esattamente alla trim size (auto edge-extend)</option>
+        <option value="full-bleed">Sì — include 0.125" di bleed sui 3 lati esterni</option>
+      </select>
+      <div class="help" id="front-bleed-hint">Default sicuro: il tool estende i pixel del bordo nel bleed, così nessun elemento della cover finisce in zona ritaglio</div>
+      <label class="checkbox" style="margin-top: 10px;">
+        <input type="checkbox" id="front-upscale">
+        Migliora qualità (upscale multi-step + sharpening se sotto 300 DPI)
+      </label>
+      <div class="help">Algoritmo bicubic multi-pass + unsharp mask. Non è AI, è interpolazione intelligente — recupera ~30% nitidezza apparente su immagini a bassa risoluzione</div>
+      <label class="checkbox" style="margin-top: 10px;">
+        <input type="checkbox" id="front-keep-aspect" checked>
+        Mantieni proporzioni cover (no stiramento)
+      </label>
+      <label>Scala front <span class="range-val" id="front-scale-val">100%</span></label>
+      <input type="range" id="front-scale" min="50" max="100" step="1" value="100">
+      <div class="help">100% = riempie tutta la trim area. Riduci per lasciare margine respiratore intorno alla cover</div>
+      <label class="checkbox" style="margin-top: 8px;">
+        <input type="checkbox" id="front-bg-match" checked>
+        Sfondo dietro front = colore back (continuità visiva)
+      </label>
+      <label id="front-bg-label" style="display:none;">Colore sfondo custom dietro front</label>
+      <input type="color" id="front-bg" value="#ffffff" style="display:none;">
+      <label style="margin-top: 12px;">Palette colori estratta dalla front</label>
+      <div class="palette" id="palette"></div>
+      <div class="help">Clicca su un colore per usarlo come sfondo back/spine</div>
+    </div>
+
+    <!-- 3. DATI LIBRO -->
+    <div class="section">
+      <h2><span class="num">3</span> Dati Libro</h2>
+      <label>Titolo</label>
+      <input type="text" id="title" placeholder="Es. ACT Prep Book 2026">
+      <label>Sottotitolo (opzionale)</label>
+      <input type="text" id="subtitle" placeholder="Es. With Practice Tests">
+      <label>Autore</label>
+      <input type="text" id="author" placeholder="Es. Smith Publishing">
+      <label>Blurb (descrizione back cover)</label>
+      <textarea id="blurb" placeholder="Testo che apparirà sul retro del libro..."></textarea>
+      <label>ISBN-13 (opzionale, per barcode)</label>
+      <input type="text" id="isbn" placeholder="9781234567897" maxlength="13">
+      <div class="help">13 cifre, lascia vuoto se KDP genera il codice a barre</div>
+    </div>
+
+    <!-- 4. STILE -->
+    <div class="section">
+      <h2><span class="num">4</span> Stile</h2>
+      <label class="checkbox">
+        <input type="checkbox" id="auto-color" checked>
+        Auto-colore back/spine dalla palette
+      </label>
+      <div class="row cols-2">
+        <div>
+          <label>Colore back</label>
+          <input type="color" id="bg-back" value="#2a3142">
+        </div>
+        <div>
+          <label>Colore spine</label>
+          <input type="color" id="bg-spine" value="#2a3142">
+        </div>
+      </div>
+      <div class="row cols-2" style="margin-top: 8px;">
+        <div>
+          <label>Colore testo back</label>
+          <input type="color" id="fg-back" value="#ffffff">
+        </div>
+        <div>
+          <label>Colore testo spine</label>
+          <input type="color" id="fg-spine" value="#ffffff">
+        </div>
+      </div>
+      <div class="hr"></div>
+      <label>Font titolo</label>
+      <select id="font-title">
+        <option value="Lora">Lora (serif)</option>
+        <option value="Merriweather">Merriweather (serif)</option>
+        <option value="Playfair Display">Playfair Display (serif)</option>
+        <option value="Source Serif Pro">Source Serif Pro (serif)</option>
+        <option value="Montserrat" selected>Montserrat (sans)</option>
+        <option value="Lato">Lato (sans)</option>
+        <option value="Open Sans">Open Sans (sans)</option>
+        <option value="Roboto">Roboto (sans)</option>
+      </select>
+      <label>Font corpo (blurb)</label>
+      <select id="font-body">
+        <option value="Open Sans" selected>Open Sans</option>
+        <option value="Lato">Lato</option>
+        <option value="Roboto">Roboto</option>
+        <option value="Lora">Lora</option>
+        <option value="Merriweather">Merriweather</option>
+        <option value="Source Serif Pro">Source Serif Pro</option>
+      </select>
+      <div class="row cols-2" style="margin-top: 8px;">
+        <div>
+          <label>Spine direzione</label>
+          <select id="spine-dir">
+            <option value="vertical" selected>Verticale (default)</option>
+            <option value="horizontal">Orizzontale (spine ≥ 1.5")</option>
+          </select>
+        </div>
+        <div>
+          <label>Allineam. blurb</label>
+          <select id="blurb-align">
+            <option value="left" selected>Sinistra</option>
+            <option value="center">Centro</option>
+            <option value="justify">Giustificato</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. POSIZIONE TESTO -->
+    <div class="section">
+      <h2><span class="num">5</span> Posizione Testo</h2>
+      <label>Back: Y offset blocco testo <span class="range-val" id="back-y-val">0.00"</span></label>
+      <input type="range" id="back-y" min="-2" max="4" step="0.05" value="0">
+      <div class="help">Sposta titolo+blurb verso l'alto (-) o verso il basso (+) sul retro</div>
+      <label>Back: gap titolo → blurb <span class="range-val" id="back-gap-val">1.80"</span></label>
+      <input type="range" id="back-gap" min="0.3" max="5" step="0.05" value="1.8">
+      <div class="help">Distanza verticale tra fine titolo e inizio blurb</div>
+      <div class="hr"></div>
+      <label>Spine: layout</label>
+      <select id="spine-layout">
+        <option value="extremes" selected>Estremi (titolo + autore agli opposti)</option>
+        <option value="centered-together">Centrati insieme (vicini al centro)</option>
+        <option value="centered-title">Titolo centrato, autore all'estremo</option>
+        <option value="title-only-extreme">Solo titolo verso un estremo</option>
+        <option value="title-only-center">Solo titolo centrato</option>
+      </select>
+      <label>Spine: Y offset <span class="range-val" id="spine-y-val">0.00"</span></label>
+      <input type="range" id="spine-y" min="-3" max="3" step="0.05" value="0">
+      <div class="help">Sposta tutto il testo della spine lungo l'asse del dorso</div>
+      <label>Spine: margine / gap <span class="range-val" id="spine-margin-val">0.50"</span></label>
+      <input type="range" id="spine-margin" min="0.1" max="2" step="0.05" value="0.5">
+      <div class="help">"Estremi": distanza dai bordi · "Centrati insieme": gap tra titolo e autore</div>
+    </div>
+
+    <button class="btn" id="btn-render">🔄 Aggiorna anteprima</button>
+  </aside>
+
+  <main class="preview">
+    <div class="preview-header">
+      <h2>Anteprima wraparound</h2>
+      <div class="stats">
+        <div class="stat"><span class="label">Trim</span><span class="val" id="stat-trim">—</span></div>
+        <div class="stat"><span class="label">Spine</span><span class="val" id="stat-spine">—</span></div>
+        <div class="stat"><span class="label">Totale</span><span class="val" id="stat-total">—</span></div>
+        <div class="stat"><span class="label">Bleed</span><span class="val">0.125"</span></div>
+        <div class="stat"><span class="label">DPI</span><span class="val">300</span></div>
+      </div>
+    </div>
+    <div class="canvas-wrap">
+      <label class="guides-toggle">
+        <input type="checkbox" id="show-guides" checked> Mostra guide
+      </label>
+      <div class="canvas-placeholder" id="placeholder">
+        <div class="icon">🎨</div>
+        Carica un template KDP e una front cover per iniziare
+      </div>
+      <canvas id="preview-canvas" style="display:none;"></canvas>
+    </div>
+    <div class="export-bar">
+      <div class="filename" id="export-filename">cover.pdf</div>
+      <select id="export-quality" style="width: auto; padding: 10px 12px; background: #1a1f2e; border: 1px solid #2a3142; border-radius: 6px; color: #e5e9f0; font-size: 12px;">
+        <option value="jpeg-098" selected>JPEG max (98%) – consigliato</option>
+        <option value="jpeg-095">JPEG ottimizzato (95%) – file più piccolo</option>
+        <option value="png">PNG lossless – file molto grande</option>
+      </select>
+      <button class="btn" id="btn-export" disabled>📄 Esporta PDF print-ready</button>
+    </div>
+  </main>
+
+</div>
+
+<!-- LIBRERIE -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/color-thief/2.4.0/color-thief.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+'use strict';
+
+// PDF.js worker
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+const DPI = 300;
+const BLEED_IN = 0.125;
+const SAFE_IN = 0.25;
+// Hardcover specifics (case laminate KDP)
+const WRAP_IN = 0.625;       // turn-in: la copertina si piega dentro sui 4 lati esterni
+const HINGE_IN = 0.25;       // hinge: zona di flessione ai due lati dello spine
+const BOARD_IN = 0.06;       // spessore board cartonato (aggiunge allo spine)
+
+const state = {
+  templateDims: null,    // { width_in, height_in } total dalla MediaBox
+  templateSource: null,  // 'PDF' / 'JPG ...' / 'PNG ...'
+  templateFileName: null,
+  frontImage: null,      // HTMLImageElement
+  frontImageUpscaled: null, // canvas con upscale (se attivo)
+  frontWarning: null,
+  palette: [],           // array di [r,g,b]
+  currentTrim: { w: 6, h: 9 },
+  spineIn: 0.42,
+  bookType: 'paperback', // 'paperback' | 'hardcover'
+};
+
+// Trim sizes standard KDP paperback (inch)
+const KDP_TRIM_SIZES_PAPERBACK = [
+  { w: 5,     h: 8    },
+  { w: 5.06,  h: 7.81 },
+  { w: 5.25,  h: 8    },
+  { w: 5.5,   h: 8.5  },
+  { w: 6,     h: 9    },
+  { w: 6.14,  h: 9.21 },
+  { w: 6.69,  h: 9.61 },
+  { w: 7,     h: 10   },
+  { w: 7.44,  h: 9.69 },
+  { w: 7.5,   h: 9.25 },
+  { w: 8,     h: 10   },
+  { w: 8.25,  h: 6    },
+  { w: 8.25,  h: 8.25 },
+  { w: 8.5,   h: 8.5  },
+  { w: 8.5,   h: 11   },
+];
+
+// Trim sizes standard KDP hardcover (case laminate)
+const KDP_TRIM_SIZES_HARDCOVER = [
+  { w: 5.5,   h: 8.5  },
+  { w: 6,     h: 9    },
+  { w: 6.14,  h: 9.21 },
+  { w: 6.69,  h: 9.61 },
+  { w: 7,     h: 10   },
+  { w: 7,     h: 7    },
+  { w: 8.25,  h: 8.25 },
+  { w: 8.25,  h: 11   },
+];
+
+// Costanti dipendenti dal book type
+function bookTypeConsts() {
+  const isHc = state.bookType === 'hardcover';
+  return {
+    outerW: isHc ? WRAP_IN : BLEED_IN,    // bordo esterno (wrap per hc, bleed per pb)
+    outerH: isHc ? WRAP_IN : BLEED_IN,
+    hinge: isHc ? HINGE_IN : 0,
+    board: isHc ? BOARD_IN : 0,
+  };
+}
+
+// === UTILITY ===
+function inToPx(inch) { return Math.round(inch * DPI); }
+
+// Multi-step bicubic upscale: ridimensiona a steps del 1.5x per qualità migliore
+// (single-step toBicubic produrrebbe aliasing su grossi scale factor)
+function multiStepUpscale(img, targetW, targetH) {
+  let cur = document.createElement('canvas');
+  cur.width = img.naturalWidth || img.width;
+  cur.height = img.naturalHeight || img.height;
+  const cctx = cur.getContext('2d');
+  cctx.imageSmoothingEnabled = true;
+  cctx.imageSmoothingQuality = 'high';
+  cctx.drawImage(img, 0, 0);
+  while (cur.width < targetW || cur.height < targetH) {
+    const nextW = Math.min(Math.round(cur.width * 1.5), targetW);
+    const nextH = Math.min(Math.round(cur.height * 1.5), targetH);
+    if (nextW === cur.width && nextH === cur.height) break;
+    const next = document.createElement('canvas');
+    next.width = nextW;
+    next.height = nextH;
+    const nctx = next.getContext('2d');
+    nctx.imageSmoothingEnabled = true;
+    nctx.imageSmoothingQuality = 'high';
+    nctx.drawImage(cur, 0, 0, nextW, nextH);
+    cur = next;
+  }
+  return cur;
+}
+
+// Unsharp mask: recupera dettaglio dopo l'upscale (out = orig + amount * (orig - blur))
+function applyUnsharpMask(canvas, amount = 0.4, radius = 1) {
+  const w = canvas.width, h = canvas.height;
+  const ctx = canvas.getContext('2d');
+  const original = ctx.getImageData(0, 0, w, h);
+  const blurCanvas = document.createElement('canvas');
+  blurCanvas.width = w; blurCanvas.height = h;
+  const bctx = blurCanvas.getContext('2d');
+  bctx.filter = `blur(${radius}px)`;
+  bctx.drawImage(canvas, 0, 0);
+  const blurred = bctx.getImageData(0, 0, w, h);
+  const d = original.data, b = blurred.data;
+  for (let i = 0; i < d.length; i += 4) {
+    d[i]   = Math.max(0, Math.min(255, d[i]   + amount * (d[i]   - b[i])));
+    d[i+1] = Math.max(0, Math.min(255, d[i+1] + amount * (d[i+1] - b[i+1])));
+    d[i+2] = Math.max(0, Math.min(255, d[i+2] + amount * (d[i+2] - b[i+2])));
+  }
+  ctx.putImageData(original, 0, 0);
+  return canvas;
+}
+
+// Ritorna l'immagine front da usare (upscaled se richiesto e sotto DPI)
+function getFrontSource() {
+  const img = state.frontImage;
+  if (!img) return null;
+  const upscaleEnabled = document.getElementById('front-upscale').checked;
+  if (!upscaleEnabled) return img;
+  const trim = state.currentTrim;
+  const targetW = Math.round(trim.w * DPI);
+  const targetH = Math.round(trim.h * DPI);
+  if (img.naturalWidth >= targetW * 0.95 && img.naturalHeight >= targetH * 0.95) return img;
+  const cache = state.frontImageUpscaled;
+  if (cache && cache._srcW === img.naturalWidth && cache._srcH === img.naturalHeight
+      && cache._tgtW === targetW && cache._tgtH === targetH) return cache;
+  const up = multiStepUpscale(img, targetW, targetH);
+  applyUnsharpMask(up, 0.4, 1);
+  up._srcW = img.naturalWidth; up._srcH = img.naturalHeight;
+  up._tgtW = targetW; up._tgtH = targetH;
+  state.frontImageUpscaled = up;
+  return up;
+}
+function rgbToHex(rgb) {
+  return '#' + rgb.map(v => v.toString(16).padStart(2, '0')).join('');
+}
+function hexToRgb(hex) {
+  const v = parseInt(hex.slice(1), 16);
+  return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+}
+function luminance(rgb) {
+  const [r, g, b] = rgb.map(v => {
+    v /= 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contrastTextColor(bgHex) {
+  return luminance(hexToRgb(bgHex)) > 0.5 ? '#000000' : '#ffffff';
+}
+
+// === SPINE CALCULATOR ===
+function calcSpine() {
+  const pages = parseInt(document.getElementById('pages').value) || 168;
+  const thickness = parseFloat(document.getElementById('paper').value);
+  const { board } = bookTypeConsts();
+  state.spineIn = pages * thickness + board;
+  document.getElementById('spine-val').textContent = state.spineIn.toFixed(3) + '"';
+  updateStats();
+}
+
+function updateStats() {
+  const w = parseFloat(document.getElementById('trim-w').value);
+  const h = parseFloat(document.getElementById('trim-h').value);
+  state.currentTrim = { w, h };
+  const c = bookTypeConsts();
+  const totalW = (2 * w) + state.spineIn + (2 * c.hinge) + (2 * c.outerW);
+  const totalH = h + (2 * c.outerH);
+  document.getElementById('stat-trim').textContent = `${w}×${h}"`;
+  document.getElementById('stat-spine').textContent = state.spineIn.toFixed(3) + '"';
+  document.getElementById('stat-total').textContent = `${totalW.toFixed(2)}×${totalH.toFixed(2)}"`;
+  // Bleed/Wrap label dinamico
+  const bleedStat = document.querySelector('.stats .stat:nth-child(4) .val');
+  if (bleedStat) bleedStat.textContent = state.bookType === 'hardcover' ? `${WRAP_IN}" wrap` : '0.125"';
+}
+
+// === TEMPLATE PARSER (dispatcher) ===
+async function parseTemplate(file) {
+  if (file.type === 'application/pdf') {
+    return parseTemplatePDF(file);
+  } else if (file.type === 'image/jpeg' || file.type === 'image/png' || /\.(jpe?g|png)$/i.test(file.name)) {
+    return parseTemplateImage(file);
+  } else {
+    document.getElementById('fn-template').innerHTML = `<div class="alert error">Formato non supportato: usa PDF, JPG o PNG. Ricevuto: ${file.type || file.name}</div>`;
+  }
+}
+
+// Auto-detect book type, trim, pagine dal wraparound totale
+// Discrimina paperback vs hardcover dalle dimensioni:
+// - Paperback: total = (2*trim_w + spine + 0.25)  × (trim_h + 0.25)
+// - Hardcover: total = (2*trim_w + spine + 1.75)  × (trim_h + 1.25)
+function autoDetectTrimAndPages(totalW, totalH) {
+  // Provo paperback
+  const targetH_pb = totalH - 2 * BLEED_IN;
+  const candidates_pb = KDP_TRIM_SIZES_PAPERBACK.filter(t => Math.abs(t.h - targetH_pb) < 0.1);
+  for (const c of candidates_pb) {
+    const spine = totalW - 2 * c.w - 2 * BLEED_IN;
+    if (spine >= 0.05 && spine < 3) {
+      return { type: 'paperback', trim: c, spine };
+    }
+  }
+  // Provo hardcover
+  const targetH_hc = totalH - 2 * WRAP_IN;
+  const candidates_hc = KDP_TRIM_SIZES_HARDCOVER.filter(t => Math.abs(t.h - targetH_hc) < 0.15);
+  for (const c of candidates_hc) {
+    const spine = totalW - 2 * c.w - 2 * WRAP_IN - 2 * HINGE_IN;
+    if (spine >= 0.1 && spine < 3) {
+      return { type: 'hardcover', trim: c, spine };
+    }
+  }
+  return null;
+}
+
+function reportTemplateDims(widthIn, heightIn, sourceLabel, fileName, autoFill = true) {
+  state.templateDims = { width_in: widthIn, height_in: heightIn };
+  state.templateSource = sourceLabel;
+  state.templateFileName = fileName;
+
+  // Auto-detect tipo libro + trim + pagine al primo caricamento
+  let autoMsg = '';
+  if (autoFill) {
+    const det = autoDetectTrimAndPages(widthIn, heightIn);
+    if (det) {
+      // Imposta book type rilevato
+      document.getElementById('book-type').value = det.type;
+      state.bookType = det.type;
+      document.getElementById('trim-w').value = det.trim.w;
+      document.getElementById('trim-h').value = det.trim.h;
+      state.currentTrim = { w: det.trim.w, h: det.trim.h };
+      const thickness = parseFloat(document.getElementById('paper').value);
+      const { board } = bookTypeConsts();
+      const inferredPages = Math.max(24, Math.min(828, Math.round((det.spine - board) / thickness)));
+      document.getElementById('pages').value = inferredPages;
+      calcSpine();
+      updateStats();
+      const typeLabel = det.type === 'hardcover' ? '📕 Hardcover' : '📘 Paperback';
+      autoMsg = `<div class="alert ok">🎯 Auto-rilevato: <strong>${typeLabel}</strong> · trim <strong>${det.trim.w}×${det.trim.h}"</strong>, spine <strong>${det.spine.toFixed(3)}"</strong> → ${inferredPages} pagine (con carta corrente).</div>`;
+    } else {
+      autoMsg = `<div class="alert warn">⚠️ Non sono riuscito ad auto-rilevare il formato. Imposta manualmente tipo libro / trim / pagine / carta sotto.</div>`;
+    }
+  }
+
+  const w = state.currentTrim.w;
+  const h = state.currentTrim.h;
+  const c = bookTypeConsts();
+  const expectedW = (2 * w) + state.spineIn + (2 * c.hinge) + (2 * c.outerW);
+  const expectedH = h + (2 * c.outerH);
+  const diffW = Math.abs(widthIn - expectedW);
+  const diffH = Math.abs(heightIn - expectedH);
+
+  let html = `<div class="alert ok">Template caricato (${sourceLabel}): ${widthIn.toFixed(2)}" × ${heightIn.toFixed(2)}"</div>${autoMsg}`;
+  if (diffW > 0.05 || diffH > 0.05) {
+    html += `<div class="alert warn">⚠️ Dimensioni template non combaciano con trim/spine inseriti:<br>
+      Atteso: ${expectedW.toFixed(2)}×${expectedH.toFixed(2)}" · Template: ${widthIn.toFixed(2)}×${heightIn.toFixed(2)}"<br>
+      Verifica trim, pagine o tipo carta (per JPG/PNG si assume 300 DPI).</div>`;
+  }
+  document.getElementById('fn-template').innerHTML = fileName + html;
+  document.getElementById('dz-template').classList.add('loaded');
+  checkReady();
+}
+
+// Ricomputa l'alert dimensioni quando l'utente cambia trim/pagine/carta DOPO il caricamento
+function reEvaluateTemplate() {
+  if (!state.templateDims) return;
+  reportTemplateDims(
+    state.templateDims.width_in,
+    state.templateDims.height_in,
+    state.templateSource,
+    state.templateFileName,
+    false  // no auto-fill, l'utente sta sistemando manualmente
+  );
+}
+
+// === TEMPLATE PDF PARSER ===
+async function parseTemplatePDF(file) {
+  try {
+    const buffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+    const page = await pdf.getPage(1);
+    const viewport = page.getViewport({ scale: 1 });
+    // PDF points → inches (1 pt = 1/72 inch)
+    const widthIn = viewport.width / 72;
+    const heightIn = viewport.height / 72;
+    reportTemplateDims(widthIn, heightIn, 'PDF', file.name);
+  } catch (e) {
+    document.getElementById('fn-template').innerHTML = `<div class="alert error">Errore lettura PDF: ${e.message}</div>`;
+  }
+}
+
+// === TEMPLATE IMAGE PARSER (JPG/PNG, assume 300 DPI) ===
+function parseTemplateImage(file) {
+  try {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        // KDP cover template JPG/PNG companion è a 300 DPI standard
+        const widthIn = img.width / DPI;
+        const heightIn = img.height / DPI;
+        const label = `${file.type === 'image/png' ? 'PNG' : 'JPG'} ${img.width}×${img.height}px @ 300 DPI`;
+        reportTemplateDims(widthIn, heightIn, label, file.name);
+      };
+      img.onerror = () => {
+        document.getElementById('fn-template').innerHTML = `<div class="alert error">Impossibile decodificare l'immagine</div>`;
+      };
+      img.src = ev.target.result;
+    };
+    reader.onerror = () => {
+      document.getElementById('fn-template').innerHTML = `<div class="alert error">Errore lettura file</div>`;
+    };
+    reader.readAsDataURL(file);
+  } catch (e) {
+    document.getElementById('fn-template').innerHTML = `<div class="alert error">Errore lettura immagine: ${e.message}</div>`;
+  }
+}
+
+// === FRONT COVER LOADER ===
+function loadFront(file) {
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      state.frontImage = img;
+      // Auto-detect modalità bleed con metodo DPI-mismatch (robusto anche su differenze piccole)
+      // Per ogni modalità calcolo DPI_w e DPI_h: nella modalità giusta coincidono
+      const trim_w = state.currentTrim.w;
+      const trim_h = state.currentTrim.h;
+      const trimDpiW = img.width / trim_w;
+      const trimDpiH = img.height / trim_h;
+      const trimMismatch = Math.abs(trimDpiW - trimDpiH) / Math.min(trimDpiW, trimDpiH);
+      const fullDpiW = img.width / (trim_w + BLEED_IN);
+      const fullDpiH = img.height / (trim_h + 2 * BLEED_IN);
+      const fullMismatch = Math.abs(fullDpiW - fullDpiH) / Math.min(fullDpiW, fullDpiH);
+      const suggested = trimMismatch <= fullMismatch ? 'trim-only' : 'full-bleed';
+      const detectedDPI = Math.round(suggested === 'full-bleed' ? (fullDpiW + fullDpiH) / 2 : (trimDpiW + trimDpiH) / 2);
+      const winningMismatch = Math.min(trimMismatch, fullMismatch);
+      const losingMismatch = Math.max(trimMismatch, fullMismatch);
+      const confidence = losingMismatch > winningMismatch * 3 ? 'alta' : (losingMismatch > winningMismatch * 1.5 ? 'media' : 'bassa');
+      document.getElementById('front-bleed-mode').value = suggested;
+
+      // Verifica risoluzione (basata sulla modalità rilevata)
+      const refW = suggested === 'full-bleed' ? trim_w + BLEED_IN : trim_w;
+      const refH = suggested === 'full-bleed' ? trim_h + 2 * BLEED_IN : trim_h;
+      const expectedW = refW * DPI;
+      const expectedH = refH * DPI;
+      let warningHtml = '';
+      if (img.width < expectedW * 0.9 || img.height < expectedH * 0.9) {
+        warningHtml = `<div class="alert warn">⚠️ Risoluzione bassa: ${img.width}×${img.height}px (≈${detectedDPI} DPI)<br>
+          Per ${refW.toFixed(3)}×${refH.toFixed(3)}" a 300 DPI servono ${Math.round(expectedW)}×${Math.round(expectedH)}px.</div>`;
+      } else {
+        const modeLabel = suggested === 'full-bleed' ? 'include bleed' : 'trim-only';
+        warningHtml = `<div class="alert ok">Front OK: ${img.width}×${img.height}px (≈${detectedDPI} DPI · modalità auto-rilevata: <strong>${modeLabel}</strong>, confidenza ${confidence})</div>`;
+      }
+      document.getElementById('front-warning').innerHTML = warningHtml;
+      document.getElementById('fn-front').textContent = file.name;
+      document.getElementById('dz-front').classList.add('loaded');
+
+      // Estrai palette
+      try {
+        const ct = new ColorThief();
+        const pal = ct.getPalette(img, 6);
+        state.palette = pal;
+        renderPalette();
+        if (document.getElementById('auto-color').checked) {
+          applyAutoColor();
+        }
+      } catch (e) { console.warn('ColorThief error', e); }
+      checkReady();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderPalette() {
+  const el = document.getElementById('palette');
+  el.innerHTML = '';
+  state.palette.forEach((rgb, i) => {
+    const hex = rgbToHex(rgb);
+    const s = document.createElement('div');
+    s.className = 'swatch' + (i === 0 ? ' active' : '');
+    s.style.background = hex;
+    s.title = hex;
+    s.onclick = () => {
+      document.getElementById('bg-back').value = hex;
+      document.getElementById('bg-spine').value = hex;
+      document.getElementById('fg-back').value = contrastTextColor(hex);
+      document.getElementById('fg-spine').value = contrastTextColor(hex);
+      document.querySelectorAll('.palette .swatch').forEach(x => x.classList.remove('active'));
+      s.classList.add('active');
+      render();
+    };
+    el.appendChild(s);
+  });
+}
+
+function applyAutoColor() {
+  if (!state.palette.length) return;
+  const hex = rgbToHex(state.palette[0]);
+  document.getElementById('bg-back').value = hex;
+  document.getElementById('bg-spine').value = hex;
+  document.getElementById('fg-back').value = contrastTextColor(hex);
+  document.getElementById('fg-spine').value = contrastTextColor(hex);
+}
+
+// === DROPZONE SETUP ===
+function setupDropzone(dzId, fileInputId, handler) {
+  const dz = document.getElementById(dzId);
+  const inp = document.getElementById(fileInputId);
+  dz.onclick = () => inp.click();
+  inp.onchange = (e) => { if (e.target.files[0]) handler(e.target.files[0]); };
+  dz.ondragover = (e) => { e.preventDefault(); dz.classList.add('dragover'); };
+  dz.ondragleave = () => dz.classList.remove('dragover');
+  dz.ondrop = (e) => {
+    e.preventDefault();
+    dz.classList.remove('dragover');
+    if (e.dataTransfer.files[0]) handler(e.dataTransfer.files[0]);
+  };
+}
+
+// === RENDERER ===
+function checkReady() {
+  const ready = state.templateDims && state.frontImage;
+  document.getElementById('btn-export').disabled = !ready;
+  if (ready) render();
+}
+
+function wrapText(ctx, text, maxWidth) {
+  const words = text.split(/\s+/);
+  const lines = [];
+  let line = '';
+  for (const w of words) {
+    const test = line ? line + ' ' + w : w;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line);
+      line = w;
+    } else {
+      line = test;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function drawBarcode(ctx, isbn, x, y, w, h) {
+  if (!isbn || isbn.length !== 13) return;
+  const tmp = document.createElement('canvas');
+  try {
+    JsBarcode(tmp, isbn, {
+      format: 'EAN13',
+      width: 2,
+      height: 80,
+      displayValue: true,
+      fontSize: 16,
+      margin: 8,
+      background: '#ffffff',
+      lineColor: '#000000'
+    });
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(x, y, w, h);
+    ctx.drawImage(tmp, x + 4, y + 4, w - 8, h - 8);
+  } catch (e) { console.warn('Barcode error', e); }
+}
+
+function render(highRes = false) {
+  if (!state.frontImage) return;
+
+  const trim = state.currentTrim;
+  const spine = state.spineIn;
+  const bc = bookTypeConsts();
+  const totalWIn = (2 * trim.w) + spine + (2 * bc.hinge) + (2 * bc.outerW);
+  const totalHIn = trim.h + (2 * bc.outerH);
+
+  // Scala canvas: full DPI per export, ridotto per anteprima
+  const scale = highRes ? DPI : Math.min(120, 1200 / totalWIn);
+  const cw = Math.round(totalWIn * scale);
+  const ch = Math.round(totalHIn * scale);
+
+  const canvas = document.getElementById('preview-canvas');
+  canvas.width = cw;
+  canvas.height = ch;
+  document.getElementById('placeholder').style.display = 'none';
+  canvas.style.display = 'block';
+  const ctx = canvas.getContext('2d');
+  // Smoothing alta qualità per resampling immagini (bicubic-like invece di bilinear)
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+
+  // helper inch → px sul canvas corrente
+  const px = (inch) => inch * scale;
+
+  // === ZONE ===
+  // Layout x (in inch da sinistra):
+  // [0 → outerW]                  : wrap (hc) / bleed (pb) sinistro
+  // [outerW → outerW+trim.w]      : back trim
+  // [outerW+trim.w → ...+hinge]   : hinge sx (solo hc)
+  // [... → ...+spine]             : spine
+  // [... → ...+hinge]             : hinge dx (solo hc)
+  // [... → ...+trim.w]            : front trim
+  // [... → end (outerW)]          : wrap/bleed destro
+  const backX = 0;
+  const backW = trim.w + bc.outerW;        // back area + bordo esterno
+  const spineBgX = bc.outerW + trim.w;     // include hinge sx
+  const spineBgW = spine + (2 * bc.hinge); // spine + hinge sx + hinge dx
+  const spineTextX = spineBgX + bc.hinge;  // x dello spine vero (centro del bg)
+  const frontX = spineBgX + spineBgW;
+  const frontW = trim.w + bc.outerW;
+
+  // === SFONDO BACK ===
+  ctx.fillStyle = document.getElementById('bg-back').value;
+  ctx.fillRect(px(backX), 0, px(backW), ch);
+
+  // === SFONDO SPINE (con hinge esteso per hardcover) ===
+  ctx.fillStyle = document.getElementById('bg-spine').value;
+  ctx.fillRect(px(spineBgX), 0, px(spineBgW), ch);
+
+  // === FRONT IMAGE ===
+  const frontBleedMode = document.getElementById('front-bleed-mode').value;
+  const frontScale = parseFloat(document.getElementById('front-scale').value) / 100;
+  const keepAspect = document.getElementById('front-keep-aspect').checked;
+  const frontBgMatch = document.getElementById('front-bg-match').checked;
+  // Continuità visiva: di default lo sfondo dietro la front è uguale al back
+  const frontBgColor = frontBgMatch
+    ? document.getElementById('bg-back').value
+    : document.getElementById('front-bg').value;
+  const fImg = getFrontSource();
+
+  // Front area completa nel canvas (incluso bleed/wrap esterno)
+  const fullFrontX = px(frontX);
+  const fullFrontW = px(frontW);
+  const trimXPx = px(frontX);
+  const trimYPx = px(bc.outerH);
+  const trimWPx = px(trim.w);
+  const trimHPx = px(trim.h);
+  const bleedPx = px(bc.outerW);
+
+  // Riempi prima tutta l'area front col background scelto (verrà coperto dalla cover dove c'è)
+  // Serve quando scale<100% o proporzioni non matchano
+  const needsBgFill = frontScale < 1 || (keepAspect && Math.abs((fImg.width / fImg.height) - (trim.w / trim.h)) > 0.005);
+  if (needsBgFill) {
+    ctx.fillStyle = frontBgColor;
+    ctx.fillRect(fullFrontX, 0, fullFrontW, ch);
+  }
+
+  if (frontBleedMode === 'full-bleed') {
+    // Area target = trim + bleed esterno (3 lati). Aspect: (trim.w+BLEED) / (trim.h+2*BLEED)
+    const targetX = fullFrontX;
+    const targetY = 0;
+    const targetW = fullFrontW;
+    const targetH = ch;
+    const targetAspect = targetW / targetH;
+    const imgAspect = fImg.width / fImg.height;
+    let drawW = targetW * frontScale;
+    let drawH = targetH * frontScale;
+    if (keepAspect) {
+      // Contain: scala mantenendo aspect, può lasciare margine sui lati corti
+      if (imgAspect > targetAspect) {
+        drawH = drawW / imgAspect;
+      } else {
+        drawW = drawH * imgAspect;
+      }
+    }
+    const dx = targetX + (targetW - drawW) / 2;
+    const dy = targetY + (targetH - drawH) / 2;
+    ctx.drawImage(fImg, dx, dy, drawW, drawH);
+  } else {
+    // trim-only: posiziono immagine nella trim area (non nel bleed)
+    const targetAspect = trim.w / trim.h;
+    const imgAspect = fImg.width / fImg.height;
+    let drawW = trimWPx * frontScale;
+    let drawH = trimHPx * frontScale;
+    if (keepAspect) {
+      if (imgAspect > targetAspect) {
+        drawH = drawW / imgAspect;
+      } else {
+        drawW = drawH * imgAspect;
+      }
+    }
+    const dx = trimXPx + (trimWPx - drawW) / 2;
+    const dy = trimYPx + (trimHPx - drawH) / 2;
+    ctx.drawImage(fImg, dx, dy, drawW, drawH);
+
+    // Edge extend nel bleed SOLO se la cover riempie esattamente la trim area
+    // (scale=100% E proporzioni matchano, o keepAspect=false con scale=100%)
+    const fillsTrim = frontScale === 1 && (!keepAspect || Math.abs(imgAspect - targetAspect) < 0.005);
+    if (fillsTrim) {
+      // Edge extend dai bordi della trim area nel bleed esterno (top, bottom, right)
+      ctx.drawImage(fImg, 0, 0, fImg.width, 1,
+                    trimXPx, 0, trimWPx, bleedPx);
+      ctx.drawImage(fImg, 0, fImg.height - 1, fImg.width, 1,
+                    trimXPx, trimYPx + trimHPx, trimWPx, bleedPx);
+      ctx.drawImage(fImg, fImg.width - 1, 0, 1, fImg.height,
+                    trimXPx + trimWPx, trimYPx, bleedPx, trimHPx);
+      ctx.drawImage(fImg, fImg.width - 1, 0, 1, 1,
+                    trimXPx + trimWPx, 0, bleedPx, bleedPx);
+      ctx.drawImage(fImg, fImg.width - 1, fImg.height - 1, 1, 1,
+                    trimXPx + trimWPx, trimYPx + trimHPx, bleedPx, bleedPx);
+    } else if (!needsBgFill) {
+      // Caso edge: cover non riempie trim ma needsBgFill non era attivato — forzo bg fill ora
+      ctx.fillStyle = frontBgColor;
+      // Solo zone non coperte dalla cover: bleed top/bottom/right
+      ctx.fillRect(trimXPx, 0, trimWPx, bleedPx);                                  // top bleed
+      ctx.fillRect(trimXPx, trimYPx + trimHPx, trimWPx, bleedPx);                  // bottom bleed
+      ctx.fillRect(trimXPx + trimWPx, 0, bleedPx, ch);                              // right bleed
+    }
+  }
+
+  // === TESTI ===
+  const title = document.getElementById('title').value.trim();
+  const subtitle = document.getElementById('subtitle').value.trim();
+  const author = document.getElementById('author').value.trim();
+  const blurb = document.getElementById('blurb').value.trim();
+  const isbn = document.getElementById('isbn').value.trim();
+  const fontTitle = document.getElementById('font-title').value;
+  const fontBody = document.getElementById('font-body').value;
+  const fgBack = document.getElementById('fg-back').value;
+  const fgSpine = document.getElementById('fg-spine').value;
+  const blurbAlign = document.getElementById('blurb-align').value;
+  const spineDir = document.getElementById('spine-dir').value;
+  const backOffsetY = parseFloat(document.getElementById('back-y').value) || 0;
+  const backGap = parseFloat(document.getElementById('back-gap').value) || 1.8;
+  const spineOffsetY = parseFloat(document.getElementById('spine-y').value) || 0;
+  const spineLayout = document.getElementById('spine-layout').value;
+  const spineMarginIn = parseFloat(document.getElementById('spine-margin').value) || 0.5;
+
+  // === BACK TEXT ===
+  // Safe area dentro la trim del back (lontano da wrap/bleed esterno e da hinge/spine)
+  const backSafeL = backX + bc.outerW + SAFE_IN;
+  const backSafeR = backX + backW - SAFE_IN;
+  const backSafeT = bc.outerH + SAFE_IN;
+  const backSafeB = totalHIn - bc.outerH - SAFE_IN;
+  const backTextW = backSafeR - backSafeL;
+
+  ctx.fillStyle = fgBack;
+  ctx.textBaseline = 'top';
+
+  // Clip al safe area del back: nessun testo nel bleed area (bordi rosa)
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(px(backSafeL), px(backSafeT), px(backSafeR - backSafeL), px(backSafeB - backSafeT));
+  ctx.clip();
+
+  // Titolo grande in cima al back
+  if (title) {
+    const tSize = px(0.45);
+    ctx.font = `700 ${tSize}px "${fontTitle}"`;
+    ctx.textAlign = 'center';
+    const tLines = wrapText(ctx, title.toUpperCase(), px(backTextW));
+    let ty = px(backSafeT + backOffsetY);
+    tLines.forEach(l => {
+      ctx.fillText(l, px(backSafeL + backTextW / 2), ty);
+      ty += tSize * 1.15;
+    });
+    // Sottotitolo
+    if (subtitle) {
+      const sSize = px(0.22);
+      ctx.font = `400 ${sSize}px "${fontBody}"`;
+      const sLines = wrapText(ctx, subtitle, px(backTextW));
+      ty += sSize * 0.4;
+      sLines.forEach(l => {
+        ctx.fillText(l, px(backSafeL + backTextW / 2), ty);
+        ty += sSize * 1.2;
+      });
+    }
+  }
+
+  // Blurb body
+  if (blurb) {
+    const bSize = px(0.18);
+    ctx.font = `400 ${bSize}px "${fontBody}"`;
+    ctx.textAlign = blurbAlign === 'center' ? 'center' : 'left';
+    const bLines = [];
+    blurb.split(/\n\n+/).forEach((para, i) => {
+      if (i > 0) bLines.push('');
+      bLines.push(...wrapText(ctx, para.replace(/\n/g, ' '), px(backTextW)));
+    });
+    let by = px(backSafeT + backOffsetY + backGap);
+    const lineH = bSize * 1.45;
+    bLines.forEach(l => {
+      if (l) {
+        if (blurbAlign === 'center') {
+          ctx.fillText(l, px(backSafeL + backTextW / 2), by);
+        } else {
+          ctx.fillText(l, px(backSafeL), by);
+        }
+      }
+      by += lineH;
+    });
+  }
+
+  ctx.restore(); // chiudi clip safe area back
+
+  // ISBN barcode (in basso destra del back) — già dentro safe area
+  if (isbn) {
+    const bcW = px(2.0);
+    const bcH = px(1.2);
+    const bcX = px(backX + backW - SAFE_IN - 2.0);
+    const bcY = px(backSafeB - 1.2);
+    drawBarcode(ctx, isbn, bcX, bcY, bcW, bcH);
+  }
+
+  // === SPINE TEXT ===
+  if ((title || author) && spine >= 0.0625) {
+    ctx.fillStyle = fgSpine;
+    ctx.textBaseline = 'middle';
+
+    // Clip al safe area dello spine (no testo nel wrap/bleed top/bottom, no nei hinge)
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(px(spineTextX), px(bc.outerH + SAFE_IN), px(spine), px(trim.h - 2 * SAFE_IN));
+    ctx.clip();
+
+    const titleU = title ? title.toUpperCase() : '';
+    const authorU = author ? author.toUpperCase() : '';
+    const marginPx = px(spineMarginIn);
+
+    if (spineDir === 'vertical') {
+      // Spine verticale: ruota -90°
+      ctx.save();
+      ctx.translate(px(spineTextX + spine / 2), px(totalHIn / 2 + spineOffsetY));
+      ctx.rotate(-Math.PI / 2);
+      const spineLenPx = px(trim.h);
+      const spineWPx = px(spine);
+      const stSize = Math.min(spineWPx * 0.55, px(0.35));
+      const aSize = Math.min(spineWPx * 0.4, px(0.22));
+
+      const drawTitle = (alignMode, xPos) => {
+        if (!titleU) return;
+        ctx.font = `700 ${stSize}px "${fontTitle}"`;
+        ctx.textAlign = alignMode;
+        ctx.fillText(titleU, xPos, 0);
+      };
+      const drawAuthor = (alignMode, xPos) => {
+        if (!authorU) return;
+        ctx.font = `400 ${aSize}px "${fontBody}"`;
+        ctx.textAlign = alignMode;
+        ctx.fillText(authorU, xPos, 0);
+      };
+
+      if (spineLayout === 'extremes') {
+        drawTitle('left', -spineLenPx / 2 + marginPx);
+        drawAuthor('right', spineLenPx / 2 - marginPx);
+      } else if (spineLayout === 'centered-together') {
+        drawTitle('right', -marginPx / 2);
+        drawAuthor('left', marginPx / 2);
+      } else if (spineLayout === 'centered-title') {
+        drawTitle('center', 0);
+        drawAuthor('right', spineLenPx / 2 - marginPx);
+      } else if (spineLayout === 'title-only-extreme') {
+        drawTitle('left', -spineLenPx / 2 + marginPx);
+      } else if (spineLayout === 'title-only-center') {
+        drawTitle('center', 0);
+      }
+      ctx.restore();
+    } else {
+      // Spine orizzontale (per spine >= 1.5")
+      const stSize = px(0.3);
+      const aSize = px(0.2);
+      const cx = px(spineTextX + spine / 2);
+      const cy = px(totalHIn / 2 + spineOffsetY);
+      const lineH = stSize * 1.15;
+      ctx.font = `700 ${stSize}px "${fontTitle}"`;
+      ctx.textAlign = 'center';
+      const tLines = titleU ? wrapText(ctx, titleU, px(spine - SAFE_IN * 2)) : [];
+      const titleBlockH = tLines.length * lineH;
+
+      const drawTitleAt = (yCenter) => {
+        ctx.font = `700 ${stSize}px "${fontTitle}"`;
+        ctx.textAlign = 'center';
+        let sy = yCenter - titleBlockH / 2;
+        tLines.forEach(l => { ctx.fillText(l, cx, sy); sy += lineH; });
+      };
+      const drawAuthorAt = (y) => {
+        if (!authorU) return;
+        ctx.font = `400 ${aSize}px "${fontBody}"`;
+        ctx.textAlign = 'center';
+        ctx.fillText(authorU, cx, y);
+      };
+
+      const topAnchor = px(BLEED_IN + SAFE_IN + spineMarginIn) + titleBlockH / 2;
+      const bottomAnchor = px(totalHIn - BLEED_IN - SAFE_IN - spineMarginIn);
+
+      if (spineLayout === 'extremes') {
+        drawTitleAt(topAnchor + px(spineOffsetY));
+        drawAuthorAt(bottomAnchor + px(spineOffsetY));
+      } else if (spineLayout === 'centered-together') {
+        const gap = px(spineMarginIn);
+        drawTitleAt(cy - gap / 2 - aSize * 0.5);
+        drawAuthorAt(cy + gap / 2 + titleBlockH * 0.0);
+      } else if (spineLayout === 'centered-title') {
+        drawTitleAt(cy);
+        drawAuthorAt(bottomAnchor + px(spineOffsetY));
+      } else if (spineLayout === 'title-only-extreme') {
+        drawTitleAt(topAnchor + px(spineOffsetY));
+      } else if (spineLayout === 'title-only-center') {
+        drawTitleAt(cy);
+      }
+    }
+
+    ctx.restore(); // chiudi clip safe area spine
+  }
+
+  // === GUIDE (solo preview) ===
+  if (!highRes && document.getElementById('show-guides').checked) {
+    ctx.lineWidth = Math.max(1, scale / 60);
+    ctx.setLineDash([]);
+    // Bleed / Wrap border (rosa = ritaglio)
+    ctx.strokeStyle = 'rgba(255, 100, 150, 0.7)';
+    ctx.strokeRect(0, 0, cw, ch);
+    if (state.bookType === 'hardcover') {
+      // Linea interna wrap (turn-in): bordo dove la copertina si piega dentro
+      ctx.strokeStyle = 'rgba(255, 100, 150, 0.4)';
+      ctx.setLineDash([6, 4]);
+      ctx.strokeRect(px(bc.outerW), px(bc.outerH), px(totalWIn - 2 * bc.outerW), px(trim.h));
+      ctx.setLineDash([]);
+    }
+    // Trim (verde) — bordo dove avviene il taglio fisico
+    ctx.strokeStyle = 'rgba(0, 200, 100, 0.8)';
+    ctx.setLineDash([8, 4]);
+    ctx.strokeRect(px(bc.outerW), px(bc.outerH), px(totalWIn - 2 * bc.outerW), px(trim.h));
+    // Spine edges (blu)
+    ctx.strokeStyle = 'rgba(100, 150, 255, 0.8)';
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(px(spineTextX), 0); ctx.lineTo(px(spineTextX), ch);
+    ctx.moveTo(px(spineTextX + spine), 0); ctx.lineTo(px(spineTextX + spine), ch);
+    ctx.stroke();
+    // Hinge edges (fucsia, solo hardcover) — zone di flessione
+    if (state.bookType === 'hardcover') {
+      ctx.strokeStyle = 'rgba(255, 80, 220, 0.7)';
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(px(spineBgX), 0); ctx.lineTo(px(spineBgX), ch);
+      ctx.moveTo(px(spineBgX + spineBgW), 0); ctx.lineTo(px(spineBgX + spineBgW), ch);
+      ctx.stroke();
+    }
+    // Safe area (giallo tratteggio)
+    ctx.strokeStyle = 'rgba(255, 220, 0, 0.5)';
+    ctx.setLineDash([4, 6]);
+    ctx.strokeRect(px(bc.outerW + SAFE_IN), px(bc.outerH + SAFE_IN),
+                   px(totalWIn - 2 * (bc.outerW + SAFE_IN)), px(trim.h - 2 * SAFE_IN));
+    ctx.setLineDash([]);
+  }
+
+  // Update export filename
+  const safeName = (title || 'cover').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  document.getElementById('export-filename').textContent = `${safeName}_kdp_${trim.w}x${trim.h}_${state.spineIn.toFixed(3)}spine.pdf`;
+}
+
+// === EXPORT PDF ===
+async function exportPDF() {
+  const btn = document.getElementById('btn-export');
+  btn.disabled = true;
+  btn.textContent = '⏳ Rendering 300 DPI...';
+
+  // Aspetta che i font siano caricati
+  await document.fonts.ready;
+
+  // Render a piena risoluzione, senza guide
+  const showGuides = document.getElementById('show-guides').checked;
+  document.getElementById('show-guides').checked = false;
+  render(true);
+
+  await new Promise(r => setTimeout(r, 100));
+
+  const canvas = document.getElementById('preview-canvas');
+  const totalWIn = (2 * state.currentTrim.w) + state.spineIn + (2 * BLEED_IN);
+  const totalHIn = state.currentTrim.h + (2 * BLEED_IN);
+
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({
+    orientation: totalWIn > totalHIn ? 'landscape' : 'portrait',
+    unit: 'in',
+    format: [totalWIn, totalHIn],
+    compress: true
+  });
+
+  const qualityMode = document.getElementById('export-quality').value;
+  let imgData, format;
+  if (qualityMode === 'png') {
+    imgData = canvas.toDataURL('image/png');
+    format = 'PNG';
+  } else if (qualityMode === 'jpeg-095') {
+    imgData = canvas.toDataURL('image/jpeg', 0.95);
+    format = 'JPEG';
+  } else {
+    imgData = canvas.toDataURL('image/jpeg', 0.98);
+    format = 'JPEG';
+  }
+  // 'NONE' come compression mode evita ricompressione lato jsPDF (mantiene il JPEG/PNG embed così com'è)
+  pdf.addImage(imgData, format, 0, 0, totalWIn, totalHIn, undefined, 'NONE');
+
+  const filename = document.getElementById('export-filename').textContent;
+  pdf.save(filename);
+
+  // Ripristina preview
+  document.getElementById('show-guides').checked = showGuides;
+  render(false);
+  btn.disabled = false;
+  btn.textContent = '📄 Esporta PDF print-ready';
+}
+
+// === INIT ===
+function init() {
+  setupDropzone('dz-template', 'file-template', parseTemplate);
+  setupDropzone('dz-front', 'file-front', loadFront);
+
+  // Listener su tutti gli input
+  ['trim-w', 'trim-h', 'pages', 'paper'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      calcSpine();
+      updateStats();
+      reEvaluateTemplate();
+      if (state.frontImage) render();
+    });
+  });
+  // Book type cambia formula spine (board) + dimensioni totali
+  document.getElementById('book-type').addEventListener('change', (e) => {
+    state.bookType = e.target.value;
+    calcSpine();
+    updateStats();
+    reEvaluateTemplate();
+    if (state.frontImage) render();
+  });
+  ['title', 'subtitle', 'author', 'blurb', 'isbn',
+   'bg-back', 'bg-spine', 'fg-back', 'fg-spine',
+   'font-title', 'font-body', 'spine-dir', 'blurb-align', 'spine-layout',
+   'front-bleed-mode', 'front-keep-aspect', 'front-bg', 'front-upscale'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      if (state.frontImage) render();
+    });
+  });
+
+  // Toggle visibilità color picker custom per il front-bg
+  document.getElementById('front-bg-match').addEventListener('change', () => {
+    const match = document.getElementById('front-bg-match').checked;
+    document.getElementById('front-bg').style.display = match ? 'none' : 'block';
+    document.getElementById('front-bg-label').style.display = match ? 'none' : 'block';
+    if (state.frontImage) render();
+  });
+
+  // Range slider con display del valore
+  const rangeBindings = [
+    { id: 'back-y', valId: 'back-y-val', unit: 'in' },
+    { id: 'back-gap', valId: 'back-gap-val', unit: 'in' },
+    { id: 'spine-y', valId: 'spine-y-val', unit: 'in' },
+    { id: 'spine-margin', valId: 'spine-margin-val', unit: 'in' },
+    { id: 'front-scale', valId: 'front-scale-val', unit: 'pct' },
+  ];
+  rangeBindings.forEach(({ id, valId, unit }) => {
+    const el = document.getElementById(id);
+    const valEl = document.getElementById(valId);
+    const update = () => {
+      const v = parseFloat(el.value);
+      if (unit === 'pct') {
+        valEl.textContent = Math.round(v) + '%';
+      } else {
+        valEl.textContent = (v >= 0 ? '+' : '') + v.toFixed(2) + '"';
+      }
+      if (state.frontImage) render();
+    };
+    el.addEventListener('input', update);
+    update();
+  });
+  document.getElementById('show-guides').addEventListener('change', () => {
+    if (state.frontImage) render();
+  });
+  document.getElementById('auto-color').addEventListener('change', (e) => {
+    if (e.target.checked) applyAutoColor();
+    if (state.frontImage) render();
+  });
+  document.getElementById('btn-render').onclick = () => { if (state.frontImage) render(); };
+  document.getElementById('btn-export').onclick = exportPDF;
+
+  calcSpine();
+  updateStats();
+}
+
+init();
+</script>
+</body>
+</html>
